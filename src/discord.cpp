@@ -6,6 +6,7 @@
 #include <chrono>
 #include <ctime>
 #include <fstream>
+#include <map>
 #include <thread>
 
 namespace backend {
@@ -23,6 +24,7 @@ static const char* kDiscordAppId = "1005469189907173486";
 static std::mutex g_gameMutex;
 static long long g_gamePlace = 0;
 static long long g_gameSince = 0;
+static long long g_gameUser = 0;
 static std::atomic<bool> g_threadStarted{ false };
 
 static std::wstring DiscordFilePath() { return g_exeDir + L"\\discord.dat"; }
@@ -98,30 +100,49 @@ static bool SendActivity(const std::string& activityJson) {
     return WriteFrame(1, msg);
 }
 
+static bool CachedGame(long long placeId, GameLookup& out) {
+    static std::map<long long, GameLookup> cache;
+    static std::map<long long, long long> failedAt;
+    auto it = cache.find(placeId);
+    if (it != cache.end()) { out = it->second; return true; }
+    long long now = (long long)std::time(nullptr);
+    auto f = failedAt.find(placeId);
+    if (f != failedAt.end() && now - f->second < 30) return false;
+    if (!LookupGame(placeId, out)) { failedAt[placeId] = now; return false; }
+    cache[placeId] = out;
+    return true;
+}
+
 static std::string ActivityJson(long long placeId, long long since) {
     GameLookup game;
-    if (!LookupGame(placeId, game)) game.name = "Roblox";
+    if (!CachedGame(placeId, game)) game.name = "Roblox";
     long long page = game.rootPlaceId > 0 ? game.rootPlaceId : placeId;
+    std::string state = game.creator.empty() ? "" : "by " + game.creator + (game.creatorVerified ? " \xE2\x98\x91\xEF\xB8\x8F" : "");
     std::string o = "{\"type\":0,\"details\":" + json::Quote(game.name);
+    if (!state.empty()) o += ",\"state\":" + json::Quote(state);
     int mode = discordTimeMode.load();
     if (mode != 2) o += ",\"timestamps\":{\"start\":" + std::to_string(mode == 1 ? since - discordTimeOffset.load() : since) + "}";
+    o += ",\"assets\":{";
     if (!game.iconUrl.empty())
-        o += ",\"assets\":{\"large_image\":" + json::Quote(game.iconUrl) + ",\"large_text\":" + json::Quote(game.name) + "}";
-    o += ",\"buttons\":[{\"label\":\"View game\",\"url\":\"https://www.roblox.com/games/" + std::to_string(page) + "\"}]}";
+        o += "\"large_image\":" + json::Quote(game.iconUrl) + ",\"large_text\":" + json::Quote(game.name) + ",";
+    o += "\"small_image\":\"roblox\",\"small_text\":\"Roblox\"}";
+    o += ",\"buttons\":[{\"label\":\"See game page\",\"url\":\"https://www.roblox.com/games/" + std::to_string(page) + "\"}]}";
     return o;
 }
 
 static void DiscordThread() {
-    long long shownPlace = 0, shownSince = 0;
-    int retryIn = 0, shownGen = -1;
+    long long shownPlace = 0;
+    std::string shownJson;
+    int retryIn = 0;
     for (;;) {
         Sleep(2000);
-        long long place, since;
+        long long place, since, user;
         {
             std::lock_guard<std::mutex> lk(g_gameMutex);
             if (g_gamePlace && std::time(nullptr) - g_gameSince > 30 && CountRobloxProcesses() == 0) g_gamePlace = 0;
             place = g_gamePlace;
             since = g_gameSince;
+            user = g_gameUser;
         }
         if (!discordEnabled) place = 0;
 
@@ -131,17 +152,17 @@ static void DiscordThread() {
                 ClosePipe();
             }
             shownPlace = 0;
+            shownJson.clear();
             continue;
         }
         if (g_pipe == INVALID_HANDLE_VALUE) {
             if (retryIn > 0) { --retryIn; continue; }
             if (!ConnectPipe()) { retryIn = 5; continue; }
             shownPlace = 0;
+            shownJson.clear();
         }
-        int gen = g_settingsGen.load();
-        if (place != shownPlace || since != shownSince || gen != shownGen) {
-            if (SendActivity(ActivityJson(place, since))) { shownPlace = place; shownSince = since; shownGen = gen; }
-        }
+        std::string json = ActivityJson(place, since);
+        if (json != shownJson && SendActivity(json)) { shownPlace = place; shownJson = json; }
         std::string reply;
         DrainPipe(&reply);
         if (reply.find("\"evt\":\"ERROR\"") != std::string::npos) {
@@ -176,10 +197,11 @@ void SetDiscordEnabled(bool on) {
     SaveDiscordSettings();
 }
 
-void SetDiscordGame(long long placeId) {
+void SetDiscordGame(long long placeId, long long userId) {
     std::lock_guard<std::mutex> lk(g_gameMutex);
     if (placeId == g_gamePlace) return;
     g_gamePlace = placeId;
+    g_gameUser = userId;
     g_gameSince = (long long)std::time(nullptr);
 }
 

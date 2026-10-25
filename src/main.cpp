@@ -34,6 +34,7 @@ static const wchar_t* kAppOrigin = L"https://vels.example/";
 static const wchar_t* kWindowTitle = L"Vels Multi Tool";
 static const COLORREF kBgColor = RGB(11, 12, 14);
 static COLORREF g_clientBg = kBgColor;
+static bool g_customFrame = true;
 static const UINT_PTR kStateTimer = 1;
 static const UINT_PTR kRevealTimer = 4;
 static bool g_webviewShown = false;
@@ -47,6 +48,7 @@ static const IID IID_CtrlCompletedHandler = { 0x6c4819f3, 0xc9b7, 0x4260, { 0x81
 static const IID IID_WebMessageHandler    = { 0x57213f19, 0x00e6, 0x49fa, { 0x8e, 0x07, 0x89, 0x8e, 0xa0, 0x1e, 0xcb, 0xd2 } };
 static const IID IID_WebResourceHandler   = { 0xab00b74c, 0x15f1, 0x4646, { 0x80, 0xe8, 0xe7, 0x63, 0x41, 0xd2, 0x5d, 0x71 } };
 static const IID IID_NewWindowHandler     = { 0xd4c185fe, 0xc81c, 0x4989, { 0x97, 0xaf, 0x2d, 0x3f, 0xa7, 0xab, 0x56, 0x51 } };
+static const IID IID_Settings9            = { 0x0528a73b, 0xe92d, 0x49f4, { 0x92, 0x7a, 0xe5, 0x47, 0xdd, 0xda, 0xa3, 0x7d } };
 static const IID IID_Controller2          = { 0xc979903e, 0xd4ca, 0x4228, { 0x92, 0xeb, 0x47, 0xee, 0x3f, 0xa9, 0x6e, 0xab } };
 
 static std::wstring g_exeDir;
@@ -287,6 +289,27 @@ static void FetchPlaceAsync(long long placeId) {
 static const char* B(bool v) { return v ? "true" : "false"; }
 static std::string N(long long v) { return std::to_string(v); }
 
+static long long PidStartUnix(DWORD pid) {
+    static std::map<DWORD, long long> cache;
+    auto it = cache.find(pid);
+    if (it != cache.end()) return it->second;
+    long long started = 0;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (h) {
+        FILETIME create, exit, kernel, user;
+        if (GetProcessTimes(h, &create, &exit, &kernel, &user)) {
+            ULARGE_INTEGER t;
+            t.LowPart = create.dwLowDateTime;
+            t.HighPart = create.dwHighDateTime;
+            started = (long long)(t.QuadPart / 10000000ULL) - 11644473600LL;
+        }
+        CloseHandle(h);
+    }
+    if (cache.size() > 256) cache.clear();
+    if (started > 0) cache[pid] = started;
+    return started;
+}
+
 static std::string BuildStateJson() {
     using json::Quote;
     std::string o;
@@ -315,11 +338,12 @@ static std::string BuildStateJson() {
             o += ",\"group\":" + Quote(a.group);
             auto pit = pidMap.find(a.userId);
             o += ",\"pid\":" + N(pit == pidMap.end() ? 0 : (long long)pit->second);
+            o += ",\"since\":" + N(pit == pidMap.end() ? 0 : PidStartUnix((DWORD)pit->second));
             o += std::string(",\"priority\":") + B(a.priority);
             o += std::string(",\"avatar\":") + B(a.avatarLoaded && !a.avatarPng.empty());
             o += std::string(",\"hasPassword\":") + B(!a.password.empty());
             auto fit = fpsMap.find(a.userId);
-            o += ",\"fps\":" + N(fit == fpsMap.end() ? 0 : fit->second);
+            o += ",\"fps\":" + N(fit == fpsMap.end() ? 0 : fit->second) + ",\"moderated\":" + B(a.moderated);
             o += '}';
         }
     }
@@ -497,6 +521,19 @@ static std::string BuildStateJson() {
         o += "]}";
     }
     {
+        std::lock_guard<std::mutex> lock(backend::privacyMutex);
+        const auto& ps = backend::privacyState;
+        o += ",\"privacy\":{\"userId\":" + N(ps.userId) + ",\"loading\":" + B(ps.loading) + ",\"saving\":" + B(ps.saving > 0) +
+             ",\"error\":" + Quote(ps.error) + ",\"source\":" + Quote(ps.source) + ",\"note\":" + Quote(ps.note) + ",\"settings\":{";
+        for (size_t i = 0; i < ps.settings.size(); ++i) {
+            const auto& st = ps.settings[i];
+            o += std::string(i ? "," : "") + Quote(st.key) + ":{\"value\":" + Quote(st.value) + ",\"options\":[";
+            for (size_t k = 0; k < st.options.size(); ++k) o += std::string(k ? "," : "") + Quote(st.options[k]);
+            o += "]}";
+        }
+        o += "}}";
+    }
+    {
         std::lock_guard<std::mutex> lock(backend::friendsMutex);
         const auto& fs = backend::friendsState;
         o += ",\"friends\":{\"userId\":" + N(fs.userId) + ",\"loading\":" + B(fs.loading) + ",\"error\":" + Quote(fs.error) +
@@ -531,6 +568,10 @@ static std::string BuildStateJson() {
     o += std::string(",\"discord\":{\"enabled\":") + B(backend::discordEnabled.load()) +
          ",\"connected\":" + B(backend::discordConnected.load()) + ",\"timeMode\":" + N(backend::discordTimeMode.load()) +
          ",\"timeOffset\":" + N(backend::discordTimeOffset.load()) + "}";
+    o += std::string(",\"antiAfk\":{\"enabled\":") + B(backend::antiAfkEnabled.load()) +
+         ",\"nextAt\":" + N(backend::antiAfkNextAt.load()) + ",\"lastAt\":" + N(backend::antiAfkLastAt.load()) +
+         ",\"clicked\":" + N(backend::antiAfkLastClicked.load()) + ",\"total\":" + N(backend::antiAfkLastTotal.load()) + "}";
+    o += std::string(",\"win\":{\"custom\":") + B(g_customFrame) + ",\"max\":" + B(g_hwnd && IsZoomed(g_hwnd)) + "}";
     {
         std::lock_guard<std::mutex> lock(backend::updateMutex);
         o += ",\"update\":{\"status\":" + Quote(backend::updateState.status) + ",\"message\":" + Quote(backend::updateState.message) +
@@ -758,6 +799,15 @@ static void HandlePageMessage(const std::string& text) {
     } else if (cmd == "friendsLoad") {
         long long userId = m["userId"].i64();
         std::thread([userId]() { backend::LoadFriends(userId); }).detach();
+    } else if (cmd == "privacyLoad") {
+        std::vector<long long> ids = OrderedIds(m["ids"]);
+        std::thread([ids]() { backend::LoadPrivacy(ids); }).detach();
+    } else if (cmd == "privacySet") {
+        std::vector<long long> ids = OrderedIds(m["ids"]);
+        std::string key = m["key"].str(), value = m["value"].str();
+        auto safe = [](const std::string& t) { if (t.empty() || t.size() > 64) return false; for (char c : t) if (!isalnum((unsigned char)c)) return false; return true; };
+        if (!ids.empty() && safe(key) && safe(value))
+            std::thread([ids, key, value]() { backend::SetPrivacy(ids, key, value); }).detach();
     } else if (cmd == "playtimeClear") {
         backend::ClearPlaytime();
     } else if (cmd == "historyClear") {
@@ -794,6 +844,15 @@ static void HandlePageMessage(const std::string& text) {
         backend::SetDiscordTime((int)m["mode"].i64(), (int)m["offset"].i64());
     } else if (cmd == "discordSet") {
         backend::SetDiscordEnabled(m["enabled"].boolean());
+    } else if (cmd == "antiAfkSet") {
+        backend::SetAntiAfkEnabled(m["enabled"].boolean());
+    } else if (cmd == "antiAfkNow") {
+        backend::RunAntiAfkNow();
+    } else if (cmd == "win") {
+        std::string a = m["a"].str();
+        if (a == "min") ShowWindow(g_hwnd, SW_MINIMIZE);
+        else if (a == "max") ShowWindow(g_hwnd, IsZoomed(g_hwnd) ? SW_RESTORE : SW_MAXIMIZE);
+        else if (a == "close") PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
     } else if (cmd == "updateCheck") {
         std::thread([]() { backend::CheckForUpdate(); }).detach();
     } else if (cmd == "updateSettings") {
@@ -1038,6 +1097,7 @@ static void HandlePageMessage(const std::string& text) {
         if (cap != CLR_INVALID) {
             DwmSetWindowAttribute(g_hwnd, 35 , &cap, sizeof(cap));
             g_clientBg = cap;
+            InvalidateRect(g_hwnd, nullptr, FALSE);
             double l = 0.299 * GetRValue(cap) + 0.587 * GetGValue(cap) + 0.114 * GetBValue(cap);
             BOOL dark = l < 140 ? TRUE : FALSE;
             DwmSetWindowAttribute(g_hwnd, 20 , &dark, sizeof(dark));
@@ -1104,10 +1164,17 @@ static HRESULT ServeResource(ICoreWebView2WebResourceRequestedEventArgs* args) {
     return S_OK;
 }
 
+static int TopResizeStrip(HWND hwnd) {
+    if (!g_customFrame || IsZoomed(hwnd)) return 0;
+    UINT dpi = GetDpiForWindow(hwnd);
+    return MulDiv(4, dpi ? dpi : 96, 96);
+}
+
 static void ResizeWebView() {
     if (!g_controller || !g_hwnd) return;
     RECT rc;
     GetClientRect(g_hwnd, &rc);
+    rc.top += TopResizeStrip(g_hwnd);
     g_controller->put_Bounds(rc);
 }
 
@@ -1220,6 +1287,14 @@ static void OnControllerCreated(ICoreWebView2Controller* controller) {
         settings->put_IsStatusBarEnabled(FALSE);
         settings->put_IsZoomControlEnabled(FALSE);
         settings->put_AreHostObjectsAllowed(FALSE);
+        ICoreWebView2Settings9* settings9 = nullptr;
+        bool dragRegions = SUCCEEDED(settings->QueryInterface(IID_Settings9, reinterpret_cast<void**>(&settings9))) && settings9 &&
+            SUCCEEDED(settings9->put_IsNonClientRegionSupportEnabled(TRUE));
+        if (settings9) settings9->Release();
+        if (!dragRegions) {
+            g_customFrame = false;
+            SetWindowPos(g_hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        }
         settings->Release();
     }
     ResizeWebView();
@@ -1347,6 +1422,32 @@ static void InitWebView() {
 
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
+    case WM_NCCALCSIZE:
+        if (g_customFrame && wParam) {
+            auto* p = reinterpret_cast<NCCALCSIZE_PARAMS*>(lParam);
+            LONG top = p->rgrc[0].top;
+            DefWindowProcW(hwnd, msg, wParam, lParam);
+            p->rgrc[0].top = top;
+            if (IsZoomed(hwnd)) p->rgrc[0].top += GetSystemMetrics(SM_CYSIZEFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
+            return 0;
+        }
+        break;
+    case WM_NCHITTEST:
+        if (g_customFrame) {
+            LRESULT hit = DefWindowProcW(hwnd, msg, wParam, lParam);
+            if (hit != HTCLIENT) return hit;
+            POINT pt = { (short)LOWORD(lParam), (short)HIWORD(lParam) };
+            ScreenToClient(hwnd, &pt);
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            UINT dpi = GetDpiForWindow(hwnd);
+            if (!dpi) dpi = 96;
+            int strip = TopResizeStrip(hwnd), corner = MulDiv(14, dpi, 96);
+            if (strip && pt.y < strip) return pt.x < corner ? HTTOPLEFT : pt.x >= rc.right - corner ? HTTOPRIGHT : HTTOP;
+            if (!g_webviewShown && pt.y < MulDiv(44, dpi, 96)) return HTCAPTION;
+            return hit;
+        }
+        break;
     case WM_SIZE:
         ResizeWebView();
         if (g_controller && g_webviewShown) g_controller->put_IsVisible(wParam != SIZE_MINIMIZED);

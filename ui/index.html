@@ -37,19 +37,49 @@ b,strong{font-weight:700}
 .adapter .mac{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .adapter .i{width:14px;height:14px;color:var(--dim);flex:none}
 
-.top{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--top-bg)}
-.brand{display:flex;align-items:center;gap:12px;flex:none}
-.brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none}
+.top{border-bottom:1px solid var(--line);background:var(--top-bg)}
+.tbar{display:flex;align-items:center;gap:10px;height:52px;padding-left:16px;app-region:drag}
+.tbar button{app-region:no-drag}
+.brand{display:flex;align-items:center;gap:9px;flex:none}
+.brand-mark{width:24px;height:24px;display:grid;place-items:center;flex:none}
 .brand-mark img{width:100%;height:100%;display:block}
-.brand h1{margin:0;font-size:15px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
-.brand .tagline{font-size:11.5px;color:var(--muted);font-weight:500}
-.stats{display:flex;gap:6px;margin-left:10px;min-width:0}
+.brand h1{margin:0;font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.stats{display:flex;gap:2px;min-width:0;overflow:hidden;flex:none}
+.tsep{width:1px;height:20px;background:var(--line2);flex:none;margin:0 4px}
+#app{grid-template-columns:minmax(0,1fr)}
+.top,.tbar{min-width:0}
+.tleft{display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:100%;overflow:hidden}
+.tleft .spacer{min-width:24px}
+.tbar.c1 .stats{display:none}
+.tbar.c2 .brand h1{display:none}
+.tbar.c3 #btnClient .lbl,.tbar.c3 #btnArrange .lbl{display:none}
+.tbar.c4 .lbl-long,.tbar.c4 #btnKill .lbl{display:none}
+.stats .chip{height:24px;padding:0 8px;background:none;border-color:transparent}
+.tb-btn{width:46px;height:52px;flex:none;display:grid;place-items:center;border:0;padding:0;background:none;color:var(--muted);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.tb-btn .i{width:15px;height:15px}
+.tb-btn:hover{background:var(--hover);color:var(--text)}
+.tb-btn:active{background:var(--line2)}
+.tb-btn.close:hover{background:#e5484d;color:#fff}
+.tb-btn:focus-visible{outline:2px solid var(--silver2);outline-offset:-2px}
+#btnSettings{width:36px;height:32px;border-radius:8px;margin-right:6px}
+.wctl{display:flex;flex:none}
+.wctl #winMax .i{width:13px;height:13px}
+body.noframe .wctl{display:none}
+body.noframe #btnSettings{margin-right:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
 .chip b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
 .chip .i{width:14px;height:14px}
 .chip.live b,.chip.live .i{color:var(--green)}
 .spacer{flex:1}
-.actions{display:flex;gap:8px;flex:none}
+.actions{display:flex;align-items:center;gap:4px;flex:none}
+.tbar .btn{height:32px}
+.tbar .btn:not(.primary){background:transparent;border-color:transparent}
+.tbar .btn:not(.primary):hover:not(:disabled){background:var(--hover)}
+.tbar .btn.danger:hover:not(:disabled){background:#231416;border-color:transparent}
+.tbar .btn.toggle.on{background:#0f1d17;border-color:#1f5a3f}
+.tbar .btn.primary{margin-left:6px;padding:0 14px}
+.tbar .split>.btn{height:32px!important}
+.tbar .split>.btn:last-child{margin-left:0;width:22px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s,box-shadow .12s,transform .06s}
 .btn:hover{background:var(--hover);border-color:#3a3e47}
@@ -192,6 +222,7 @@ b,strong{font-weight:700}
 .bstat b{color:var(--text)}
 .progress{height:6px;border-radius:4px;background:var(--bg2);overflow:hidden;margin-top:7px;border:1px solid var(--line)}
 .progress i{display:block;height:100%;background:var(--silver1);border-radius:4px;transition:width .3s}
+.modpill{flex:none;height:17px;padding:0 7px;border-radius:5px;background:#2a1214;border:1px solid #6b2328;color:#fff;font-size:10px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap}
 .fpspill{flex:none;height:17px;padding:0 7px;border-radius:5px;background:#1b1a12;border:1px solid #5a4a1f;color:var(--amber);font-size:10px;display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mod-row{display:flex;align-items:center;gap:8px;margin-top:8px}
 .mod-row .lbl{display:flex;align-items:center;gap:7px;width:132px;flex:none;font-size:12.5px;color:var(--soft)}
@@ -386,8 +417,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .spane .theme-grid{padding:2px 0;grid-template-columns:repeat(3,1fr)}
 .btn.toggle.bare{border:0;background:none;padding:4px 0;height:auto;min-width:0}
 .btn.toggle.bare.on{background:none}
-.btn.primary{box-shadow:0 0 20px var(--glow)}
-.btn.primary:hover:not(:disabled){box-shadow:0 0 26px var(--glow2)}
 .btn.toggle.on .sw{box-shadow:0 0 14px color-mix(in srgb,var(--green) 38%,transparent)}
 .theme-opt.on,.ar-opt.on{box-shadow:0 0 22px var(--glow)}
 .settings{display:flex;flex-direction:column;gap:6px}
@@ -447,14 +476,20 @@ body.is-selecting,body.is-selecting *{user-select:none!important}
 .toast.out{opacity:0;transform:translateY(6px)}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
 
-*,*::before,*::after,input::placeholder,textarea::placeholder{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif!important;font-weight:500!important}
+*,*::before,*::after,input::placeholder,textarea::placeholder{font-family:var(--font,"Segoe UI Variable Text"),"Segoe UI",system-ui,sans-serif!important;font-weight:var(--fw,500)!important;font-synthesis:none!important}
+.nm>.anon-t,.nm>.anon-t::after,.btn>span:not(.count):not(.sw):not(.chev),.mi>.t{font-weight:inherit!important}
+.nm{font-size:14.5px}
+html[data-smooth="soft"] body>*{will-change:transform}
+html[data-smooth="soft"][data-font]{--fw:500}
+html[data-smooth="soft"][data-font] :is(.btn,.chip b,.count,.tag,.mi,.snav-i.on,.srow .st b,.afk-n b){font-weight:600!important}
+html[data-smooth="soft"][data-font] :is(.nm,.acc-h h2,.card-h h2,.brand h1,.place-name,.shead b,h1,h2,h3){font-weight:700!important}
+html[data-font="custom"]{--fw:400}
 .nm,.btn,.chip b,.pstats b,.acc-h h2,.card-h h2,.brand h1,.n,.ord,.mi,.menu,b,strong,.tag,.status .t b,.place-by b,.subplace b,.count,.selinfo b{font-weight:600!important}
-h1,h2,h3,.place-name,.load-title{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif!important;font-weight:700!important}
+h1,h2,h3,.place-name,.load-title{font-family:var(--font,"Segoe UI Variable Display"),"Segoe UI",system-ui,sans-serif!important;font-weight:700!important}
 
 @media (max-width:1320px){.hide-md{display:none!important}}
 @media (max-width:1180px){
   .cols{grid-template-columns:22px 24px 30px minmax(0,1fr) 56px 104px}
-  .stats{display:none}
   .layout{grid-template-columns:330px minmax(0,1fr)}
 }
 .accent-row{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
@@ -467,12 +502,14 @@ h1,h2,h3,.place-name,.load-title{font-family:"Segoe UI Variable Display","Segoe 
 .spane .theme-grid{margin-bottom:2px}
 html[data-glow="off"]{--glow:transparent!important;--glow2:transparent!important}
 html[data-glow="off"] .btn.toggle.on .sw{box-shadow:none}
-html[data-radius="sharp"] :is(.btn,.field,.adapter,.status,.tile,.pchip,.gchip,.chip,.serverline,.row,.theme-opt,.ar-opt,.ar-seg,.snav-i,.mi,.place-icon,.gpill,.pidpill,.fpspill,.cb,.subplace,textarea){border-radius:3px!important}
+html[data-radius="sharp"] :is(.btn,.field,.adapter,.status,.tile,.pchip,.gchip,.chip,.serverline,.row,.theme-opt,.ar-opt,.ar-seg,.snav-i,.mi,.place-icon,.gpill,.pidpill,.fpspill,.modpill,.cb,.subplace,textarea){border-radius:3px!important}
 html[data-radius="sharp"] :is(.card,.accounts,.modal,.pop,.toast,.handoff-card,.brand-mark){border-radius:5px!important}
 html[data-radius="round"] :is(.btn:not(.icon):not(.toggle),.field,.adapter,.status,.pchip,.gchip,.chip,.ar-seg){border-radius:999px!important}
 html[data-radius="round"] :is(.btn.icon,.tile,.serverline,.row,.theme-opt,.ar-opt,.place-icon){border-radius:14px!important}
 html[data-radius="round"] :is(.card,.accounts,.modal){border-radius:22px!important}
-html[data-density="compact"] .top{padding-top:8px;padding-bottom:8px}
+html[data-density="compact"] .tbar{height:44px}
+html[data-density="compact"] .tbar .tb-btn{height:44px}
+
 html[data-density="compact"] .layout{gap:12px;padding:12px 16px}
 html[data-density="compact"] .side{gap:9px}
 html[data-density="compact"] .card{padding:11px}
@@ -597,12 +634,27 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
 .row{counter-increment:acct}
 em.anon-t{font-style:normal}
 html[data-anon="on"] .row .nm .anon-t,html[data-anon="on"] .row .un,html[data-anon="on"] em.anon-t,html[data-anon="on"] span.anon-t{font-size:0;letter-spacing:0}
-html[data-anon="on"] .row .nm .anon-t::after{content:"Account " counter(acct);font-size:13.5px}
+html[data-anon="on"] .row .nm .anon-t::after{content:"Account " counter(acct);font-size:14.5px}
 html[data-anon="on"] .row .un::after{content:"ID ••••••••";font-size:11.5px;letter-spacing:.06em;color:var(--dim)}
 html[data-anon="on"] em.anon-t::after{content:"hidden account";font-size:11px;color:var(--muted)}
 html[data-anon="on"] span.anon-t::after{content:"Hidden account";font-size:12.5px}
 html[data-anon="on"] .row img.av{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%231d1f25'/%3E%3Ccircle cx='18' cy='14' r='5.5' fill='%23666b77'/%3E%3Cpath d='M7 33c.8-7 5.4-10 11-10s10.2 3 11 10z' fill='%23666b77'/%3E%3C/svg%3E")}
 html[data-anon="on"] .row div.av{font-size:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%231d1f25'/%3E%3Ccircle cx='18' cy='14' r='5.5' fill='%23666b77'/%3E%3Cpath d='M7 33c.8-7 5.4-10 11-10s10.2 3 11 10z' fill='%23666b77'/%3E%3C/svg%3E");background-size:cover}
+.snav-i span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.afk-list{display:flex;flex-direction:column;gap:6px}
+.afk-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.afk-row .av .i{width:15px;height:15px}
+.afk-n{display:flex;flex-direction:column;min-width:0;flex:1}
+.afk-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.afk-n span{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.afk-next{font-size:11.5px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.afk-next.on{color:var(--green)}
+.afk-empty{padding:14px;text-align:center;color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:10px}
+.btn{font-size:13px}
+.btn.sm{font-size:12px}
+html[data-font="custom"] :is(.btn,.chip b,.count,.tag,.mi){font-weight:500!important}
+html[data-font="custom"] .btn{letter-spacing:.012em}
+.marquee{position:fixed;z-index:60;pointer-events:none;border:1px solid var(--silver2);background:color-mix(in srgb,var(--silver1) 12%,transparent);border-radius:3px}
 .split{display:inline-flex;align-items:stretch}
 .split>.btn{height:34px!important}
 .split>.btn:disabled{opacity:1;color:var(--dim)}
@@ -627,19 +679,30 @@ html[data-anon="on"] .pop .mi .t.anon-t{flex:1}
 </div>
 <div id="app">
   <header class="top">
-    <div class="brand">
-      <div class="brand-mark"><img id="brandImg" alt=""></div>
-      <div><h1>Vels Multi Tool</h1><div class="tagline">Roblox account manager</div></div>
-    </div>
-    <div class="stats" id="stats"></div>
-    <div class="spacer"></div>
-    <div class="actions">
-      <button class="btn toggle" id="btnMulti"><span class="sw"></span>Multi Instance</button>
-      <button class="btn" id="btnClient" data-i="monitor" title="Open the Roblox app signed in (selected account, or the top one) without joining a game">Launch Client</button>
-      <span class="split"><button class="btn" id="btnArrange" data-i="layout" title="Tile all Roblox windows neatly (right-click to pick a layout)">Arrange <span class="count" id="arrangeCount">0</span></button><button class="btn icon" id="btnArrangeMenu" title="Pick a layout" aria-label="Pick a layout"></button></span>
-      <button class="btn danger" id="btnKill" data-i="octagon" title="Close every running Roblox client">Kill All</button>
-      <button class="btn primary" id="btnLaunch" data-i="play" title="Launch the selected accounts, in list order">Launch Selected <span class="count" id="launchCount">0</span></button>
-      <button class="btn icon" id="btnSettings" data-i="settings" title="Settings"></button>
+    <div class="tbar">
+      <div class="tleft" id="tleft">
+      <div class="brand">
+        <div class="brand-mark"><img id="brandImg" alt=""></div>
+        <h1>Vels Multi Tool</h1>
+      </div>
+      <span class="tsep"></span>
+      <button class="btn toggle" id="btnMulti"><span class="sw"></span><span class="lbl-long">Multi Instance</span></button>
+      <div class="stats" id="stats"></div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn" id="btnClient" data-i="monitor" title="Open the Roblox app signed in (selected account, or the top one) without joining a game"><span class="lbl">Launch Client</span></button>
+        <span class="split"><button class="btn" id="btnArrange" data-i="layout" title="Tile all Roblox windows neatly (right-click to pick a layout)"><span class="lbl">Arrange</span> <span class="count" id="arrangeCount">0</span></button><button class="btn icon" id="btnArrangeMenu" title="Pick a layout" aria-label="Pick a layout"></button></span>
+        <button class="btn danger" id="btnKill" data-i="octagon" title="Close every running Roblox client"><span class="lbl">Kill All</span></button>
+        <button class="btn primary" id="btnLaunch" data-i="play" title="Launch the selected accounts, in list order">Launch Selected <span class="count" id="launchCount">0</span></button>
+      </div>
+      </div>
+      <span class="tsep"></span>
+      <button class="tb-btn" id="btnSettings" data-i="settings" title="Settings"></button>
+      <div class="wctl" id="wctl">
+        <button class="tb-btn" id="winMin" data-i="minus" aria-label="Minimise"></button>
+        <button class="tb-btn" id="winMax" aria-label="Maximise"></button>
+        <button class="tb-btn close" id="winClose" data-i="x" aria-label="Close"></button>
+      </div>
     </div>
   </header>
 
@@ -682,7 +745,7 @@ html[data-anon="on"] .pop .mi .t.anon-t{flex:1}
           <div class="right"><button class="btn sm" id="btnSavedPs" data-i="bookmark">Saved</button></div>
         </div>
         <div class="row2">
-          <div class="field"><span data-i="link"></span><input id="psLink" spellcheck="false" placeholder="roblox.com/share?code=…&amp;type=Server"></div>
+          <div class="field"><span data-i="link"></span><input id="psLink" spellcheck="false" placeholder="Private server or job ID link"></div>
           <button class="btn" id="btnPsUse">Use</button>
         </div>
         <div class="status" id="psStatus"></div>
@@ -805,7 +868,29 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
 };
 const RAMP_KEYS = ['--bg', '--bg2', '--panel', '--panel2', '--hover', '--line', '--line2', '--text', '--soft', '--muted', '--dim', '--top-bg', '--toolbar-bg', '--brand-bg', '--sk-bg'];
+const FONTS = [
+  ['Clean', ['Inter', 'Montserrat', 'Poppins', 'Nunito', 'Rubik', 'Outfit', 'Manrope', 'DM Sans', 'Plus Jakarta Sans', 'Figtree', 'Urbanist', 'Lexend', 'Sora', 'Work Sans', 'Raleway', 'Josefin Sans', 'Space Grotesk']],
+  ['Rounded', ['Quicksand', 'Comfortaa', 'Fredoka', 'Baloo 2', 'Varela Round', 'M PLUS Rounded 1c']],
+  ['Handwritten', ['Short Stack', 'Patrick Hand', 'Comic Neue', 'Kalam', 'Caveat', 'Gochi Hand', 'Indie Flower', 'Schoolbell', 'Architects Daughter', 'Gloria Hallelujah']],
+  ['Techy', ['Orbitron', 'Oxanium', 'Exo 2', 'Rajdhani', 'Chakra Petch', 'Audiowide', 'Michroma']],
+  ['Mono and pixel', ['JetBrains Mono', 'Fira Code', 'Space Mono', 'IBM Plex Mono', 'Pixelify Sans', 'Silkscreen', 'VT323', 'Press Start 2P']],
+  ['Serif', ['Lora', 'Playfair Display', 'Merriweather', 'Bitter']]
+];
+const FONT_NAMES = FONTS.flatMap(g => g[1]);
+function loadFontCss(id, query) {
+  if (document.getElementById(id)) return;
+  const l = document.createElement('link');
+  l.id = id; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css?' + query + '&display=swap';
+  document.head.appendChild(l);
+}
+const fontId = n => 'gf-' + n.replace(/\W+/g, '-');
+const loadFont = n => loadFontCss(fontId(n), 'family=' + encodeURIComponent(n) + ':400,500,600,700,800');
+const loadFontPreviews = () => loadFontCss('gf-previews', 'family=' + FONT_NAMES.map(encodeURIComponent).join('%7C') +
+  '&text=' + encodeURIComponent([...new Set(FONT_NAMES.join(''))].join('')));
 const theme = {
+  font: store.get('vmt.font', 'Inter'),
+  smooth: store.get('vmt.smooth', 'soft'),
   base: store.get('vmt.theme', 'graphite'),
   accent: store.get('vmt.accent', ACCENT),
   custom: store.get('vmt.custom', '#141824'),
@@ -833,6 +918,9 @@ const theme = {
     root.dataset.glow = this.glow;
     root.dataset.motion = this.motion;
     root.dataset.anon = this.anon;
+    root.dataset.smooth = this.smooth;
+    if (FONT_NAMES.includes(this.font)) { loadFont(this.font); root.style.setProperty('--font', `"${this.font}"`); root.dataset.font = 'custom'; }
+    else { root.style.removeProperty('--font'); root.dataset.font = 'system'; }
     if (typeof syncFrame === 'function') syncFrame();
   },
   setAccent(hex) { if (!isHex(hex)) return; this.accent = hex; store.set('vmt.accent', hex); this.apply(); },
@@ -883,6 +971,9 @@ const ICONS = {
   branch: '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  minus: '<path d="M5 12h14"/>',
+  square: '<rect x="4.5" y="4.5" width="15" height="15" rx="2"/>',
+  restore: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   ok: '<circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   alert: '<circle cx="12" cy="12" r="10"/><path d="M12 7.5v5M12 16.5h.01"/>',
@@ -976,6 +1067,7 @@ function onState(s) {
   if (historyRefresh) historyRefresh();
   if (serversRefresh) serversRefresh();
   if (friendsRefresh) friendsRefresh();
+  if (privacyRefresh) privacyRefresh();
   if (playtimeRefresh) playtimeRefresh();
   syncUpdatePrompt();
   const key = JSON.stringify(s.accounts);
@@ -985,16 +1077,49 @@ function onState(s) {
 
 function renderTop() {
   setHTML($('#stats'),
-    `<span class="chip">${icon('users')}<b>${S.accounts.length}</b> accounts</span>` +
     `<span class="chip ${S.alive ? 'live' : ''}">${icon('activity')}<b>${S.alive}</b> running</span>` +
     `<span class="chip hide-md">${icon('cpu')}<b>${S.cpu}%</b> CPU</span>`);
   const m = $('#btnMulti');
   m.classList.toggle('on', !!S.multi);
   m.title = S.multi ? 'Multi Instance is on. Click to turn it off.' : 'Allow several Roblox clients at once (needs admin)';
+  const w = S.win || { custom: true, max: false };
+  document.body.classList.toggle('noframe', !w.custom);
+  setHTML($('#winMax'), icon(w.max ? 'restore' : 'square'));
+  fitTop();
+  $('#winMax').title = w.max ? 'Restore' : 'Maximise';
   $('#btnLogin').disabled = !!S.loginBusy;
   if (!S.loginBusy) loginWaitDismissed = false;
   $('#loginWait').classList.toggle('show', !!S.loginBusy && !loginWaitDismissed);
 }
+
+const afkLeft = () => {
+  const a = S && S.antiAfk;
+  if (!a || !a.enabled) return '';
+  const s = Math.max(0, Math.round(a.nextAt - Date.now() / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+setInterval(() => { if (S && settingsRefresh && settingsTab === 'afk') settingsRefresh(); }, 1000);
+function toggleAfk() {
+  if (!S) return;
+  S.antiAfk = S.antiAfk || {};
+  S.antiAfk.enabled = !S.antiAfk.enabled;
+  if (S.antiAfk.enabled) S.antiAfk.nextAt = Date.now() / 1000 + 60;
+  if (settingsRefresh) settingsRefresh();
+  send('antiAfkSet', { enabled: S.antiAfk.enabled });
+}
+function fitTop() {
+  const bar = $('.tbar'), left = $('#tleft');
+  if (!bar || !left) return;
+  const steps = ['c1', 'c2', 'c3', 'c4'];
+  bar.classList.remove(...steps);
+  for (const c of steps) { if (left.scrollWidth <= left.clientWidth) break; bar.classList.add(c); }
+}
+window.addEventListener('resize', fitTop);
+if (document.fonts) { document.fonts.addEventListener('loadingdone', fitTop); document.fonts.ready.then(fitTop); }
+new MutationObserver(fitTop).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-font', 'data-smooth', 'data-density'] });
+$('#winMin').onclick = () => send('win', { a: 'min' });
+$('#winMax').onclick = () => send('win', { a: 'max' });
+$('#winClose').onclick = () => send('win', { a: 'close' });
 
 function renderPlace() {
   const pid = S.placeId, p = S.place, inp = $('#placeId');
@@ -1135,7 +1260,7 @@ function rowHTML(a, i) {
     <div class="grip" title="Drag to reorder">${icon('grip')}</div>
     <div><div class="cb${on ? ' on' : ''}">${icon('check')}</div></div>
     <div class="ord">${i + 1}</div>
-    <div class="acct">${av}<div class="who"><div class="nm"><span class="anon-t">${esc(name)}</span>${a.group ? `<span class="gpill" title="Group: ${esc(a.group)}">${esc(a.group)}</span>` : ''}${a.fps ? `<span class="fpspill" title="This account launches limited to ${a.fps} FPS">${a.fps} FPS</span>` : ''}${a.pid ? `<span class="pidpill" title="Running — Roblox process ${a.pid}"><span class="rdot"></span>PID ${a.pid}</span>` : ''}</div><div class="un">${a.alias ? '@' + esc(a.username) : 'ID ' + a.id}</div></div></div>
+    <div class="acct">${av}<div class="who"><div class="nm"><span class="anon-t">${esc(name)}</span>${a.group ? `<span class="gpill" title="Group: ${esc(a.group)}">${esc(a.group)}</span>` : ''}${a.moderated ? `<span class="modpill" title="Roblox has moderated (banned) this account">Moderated</span>` : ''}${a.fps ? `<span class="fpspill" title="This account launches limited to ${a.fps} FPS">${a.fps} FPS</span>` : ''}${a.pid ? `<span class="pidpill" title="Running — Roblox process ${a.pid}"><span class="rdot"></span>PID ${a.pid}</span>` : ''}</div><div class="un">${a.alias ? '@' + esc(a.username) : 'ID ' + a.id}</div></div></div>
     <div><button class="star${a.priority ? ' on' : ''}" data-act="pri" title="${a.priority ? 'Remove priority' : 'Prioritise: keep at the top and launch first'}">${icon('star')}</button></div>
     <div class="row-act">
       <button class="btn icon sm play" data-act="launch" title="Launch into the current place">${icon('play')}</button>
@@ -1230,6 +1355,7 @@ function openRowMenu(anchor, id) {
     '-',
     { icon: 'folder', label: (bulk ? 'Set group' : a.group ? `Group: ${a.group}` : 'Add to group') + many, on: () => groupModal(ids) },
     { icon: 'gauge', label: 'FPS limit' + many, meta: bulk ? '' : (a.fps ? a.fps + ' FPS' : 'Default'), on: () => fpsModal(ids) },
+    { icon: 'shield', label: 'Privacy settings' + many, on: () => privacyModal(ids) },
     { icon: 'pencil', label: 'Edit alias & password', on: () => editModal(id) },
     { icon: 'trash', label: 'Remove account' + many, danger: true, on: () => confirmDelete(ids) }
   ], { alignRight: true, width: 220 });
@@ -1304,20 +1430,23 @@ function rowAtY(y) {
   for (const r of rows) if (y < r.getBoundingClientRect().bottom) return r;
   return rows[rows.length - 1] || null;
 }
-function paintSelection(y) {
-  const d = selDrag, rows = $$('.row', listEl), cur = rowAtY(y);
-  if (!d || !cur) return;
-  const a = rows.indexOf(d.anchor), b = rows.indexOf(cur);
-  if (a < 0 || b < 0) return;
-  const lo = Math.min(a, b), hi = Math.max(a, b);
+function paintSelection() {
+  const d = selDrag, rows = $$('.row', listEl);
+  if (!d) return;
+  const box = listEl.getBoundingClientRect();
+  const y0 = d.startC - listEl.scrollTop + box.top, lo = Math.min(y0, d.y), hi = Math.max(y0, d.y);
   sel.clear();
   for (const id of d.base) sel.add(id);
-  rows.forEach((r, k) => {
-    const inRange = k >= lo && k <= hi;
+  let last = null;
+  rows.forEach(r => {
+    const q = r.getBoundingClientRect(), inRange = q.bottom > lo && q.top < hi;
     r.classList.toggle('paint', inRange);
-    if (inRange) { const id = +r.dataset.id; d.add ? sel.add(id) : sel.delete(id); }
+    if (inRange) { const id = +r.dataset.id; d.add ? sel.add(id) : sel.delete(id); if (last == null || d.y >= y0) last = id; }
   });
-  d.last = +cur.dataset.id;
+  if (last != null) d.last = last;
+  const clampY = v => Math.max(box.top, Math.min(box.bottom, v)), clampX = v => Math.max(box.left, Math.min(box.right, v));
+  const t = clampY(lo), l = clampX(Math.min(d.startX, d.x));
+  d.box.style.cssText = `left:${l}px;top:${t}px;width:${clampX(Math.max(d.startX, d.x)) - l}px;height:${clampY(hi) - t}px`;
   updateSelectionUI();
 }
 function endSelDrag() {
@@ -1325,39 +1454,47 @@ function endSelDrag() {
   if (!d) return;
   selDrag = null;
   clearInterval(d.timer);
+  if (d.box) d.box.remove();
   document.body.classList.remove('is-selecting');
   $$('.row.paint', listEl).forEach(r => r.classList.remove('paint'));
-  if (d.active) { suppressClick = true; lastClickId = d.last; setTimeout(() => { suppressClick = false; }, 0); }
+  if (d.active) { suppressClick = true; if (d.last != null) lastClickId = d.last; setTimeout(() => { suppressClick = false; }, 0); }
   if (pendingState && !dragging) { const p = pendingState; pendingState = null; onState(p); }
 }
 listEl.addEventListener('pointerdown', e => {
   if (e.button !== 0 || dragging || e.shiftKey || e.ctrlKey || e.metaKey) return;
   const row = e.target.closest('.row');
-  if (!row || e.target.closest('.grip, [data-act], button, input, a')) return;
-  selDrag = { anchor: row, startY: e.clientY, y: e.clientY, active: false, add: !sel.has(+row.dataset.id),
-              base: new Set(sel), pointerId: e.pointerId, last: +row.dataset.id };
+  if (e.target.closest('.grip, [data-act], button, input, a')) return;
+  if (!row && e.offsetX >= listEl.clientWidth) return;
+  selDrag = { startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, active: false,
+              startC: e.clientY - listEl.getBoundingClientRect().top + listEl.scrollTop,
+              add: !row || !sel.has(+row.dataset.id), base: row ? new Set(sel) : new Set(),
+              pointerId: e.pointerId, last: row ? +row.dataset.id : null };
 });
 listEl.addEventListener('pointermove', e => {
   const d = selDrag;
   if (!d || e.pointerId !== d.pointerId) return;
+  d.x = e.clientX;
   d.y = e.clientY;
   if (!d.active) {
-    if (Math.abs(e.clientY - d.startY) < 6) return;
+    if (Math.abs(e.clientY - d.startY) < 6 && Math.abs(e.clientX - d.startX) < 6) return;
     d.active = true;
     closePopover();
     try { listEl.setPointerCapture(e.pointerId); } catch (_) {}
     document.body.classList.add('is-selecting');
     if (window.getSelection) window.getSelection().removeAllRanges();
+    d.box = document.createElement('div');
+    d.box.className = 'marquee';
+    document.body.appendChild(d.box);
     d.timer = setInterval(() => {
       if (!selDrag) return;
       const r = listEl.getBoundingClientRect(), edge = 40;
       if (selDrag.y < r.top + edge) listEl.scrollTop -= Math.ceil((r.top + edge - selDrag.y) / 4);
       else if (selDrag.y > r.bottom - edge) listEl.scrollTop += Math.ceil((selDrag.y - (r.bottom - edge)) / 4);
       else return;
-      paintSelection(selDrag.y);
+      paintSelection();
     }, 16);
   }
-  paintSelection(e.clientY);
+  paintSelection();
 });
 listEl.addEventListener('pointerup', endSelDrag);
 listEl.addEventListener('pointercancel', endSelDrag);
@@ -1436,7 +1573,7 @@ function openMenu(anchor, items, opts) {
       const lead = it.account
         ? (it.account.avatar && !DEMO ? `<img class="mi-av" src="${HOST}avatar/${it.account.id}" alt="" draggable="false">` : `<span class="mi-av">${esc(String(it.label).charAt(0).toUpperCase())}</span>`)
         : icon(it.icon || 'dot');
-      el.innerHTML = `${lead}<span class="t${it.account ? ' anon-t' : ''}">${esc(it.label)}</span>${it.meta ? `<span class="meta">${esc(it.meta)}</span>` : ''}`;
+      el.innerHTML = `${lead}<span class="t${it.account ? ' anon-t' : ''}"${it.font ? ` style="font-family:'${it.font}',sans-serif!important"` : ''}>${esc(it.label)}</span>${it.meta ? `<span class="meta">${esc(it.meta)}</span>` : ''}`;
       el.onclick = () => { closePopover(); if (it.on) it.on(); };
       pop.appendChild(el);
     }
@@ -1538,6 +1675,71 @@ function renamePlaceModal(id) {
     m.querySelector('[data-ok]').onclick = save;
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
   });
+}
+
+const PRIVACY_ROWS = [
+  ['whoCanSeeMyOnlineStatus', 'Online status', 'Who can see your online status'],
+  ['whoCanJoinMeInExperiences', 'Show current game', 'Who can see your current game and join you'],
+  ['whoCanSeeMyInventory', 'Inventory visibility', 'Who can see your inventory'],
+  ['whoCanTradeWithMe', 'Trading', 'Who can send you trade requests'],
+  ['whoCanSeeMySocialNetworks', 'Social links', 'Who can see your social links'],
+  ['privateServerPrivacy', 'Private server invites', 'Who can invite you to private servers'],
+  ['whoCanChatWithMeInExperiences', 'Chat in experiences', 'Who can chat with you in experiences'],
+  ['whoCanWhisperChatWithMeInExperiences', 'Private chat in experiences', 'Who can send you one-to-one chats in experiences'],
+  ['whoCanChatWithMeInApp', 'Chat in the app', 'Who can chat with you outside experiences'],
+  ['whoCanPartyWithMe', 'Parties', 'Who can invite you to a party'],
+  ['updateFriendsAboutMyActivity', 'Share activity with friends', 'Tell friends what you are playing'],
+  ['friendSuggestions', 'Friend suggestions', 'Show up in friend suggestions'],
+  ['doNotDisturb', 'Do not disturb', 'Mute notifications']
+];
+const PRIVACY_VALUES = { All: 'Everyone', AllUsers: 'Everyone', FriendsFollowingAndFollowers: 'Friends, followers & people I follow', FriendsAndFollowing: 'Friends & people I follow', Followers: 'Followers', Following: 'People I follow', Friends: 'Friends', TrustedFriends: 'Trusted friends', NoOne: 'No one', AllConnections: 'All connections', TrustedConnectionsOnly: 'Trusted connections', Default: 'Default', Enabled: 'On', Disabled: 'Off', Yes: 'Yes', No: 'No' };
+let privacyRefresh = null;
+function privacyModal(ids) {
+  if (!ids.length) return;
+  const who = ids[0], n = ids.length;
+  let key = '';
+  const load = () => { key = ''; if (S.privacy) { S.privacy.loading = true; S.privacy.userId = who; } send('privacyLoad', { ids }); };
+  const acc = accById(who);
+  openModal(`<h3>Privacy settings</h3>
+    <p id="pvIntro"></p>
+    <div class="hist" id="pvList" style="max-height:60vh"></div>
+    <div class="foot"><span class="s-note" id="pvNote" style="margin:0 auto 0 0"></span><button class="btn icon sm" id="pvReload" title="Reload">${icon('refresh')}</button><button class="btn primary" data-x>Done</button></div>`, (m, close) => {
+    const render = () => {
+      const pv = (S && S.privacy) || {};
+      const k = JSON.stringify(pv);
+      if (k === key) return;
+      key = k;
+      const src = pv.userId === who && pv.source ? pv.source : (acc.alias || acc.username);
+      m.querySelector('#pvIntro').innerHTML = (n === 1 ? `Roblox privacy for <b class="anon-t">${esc(src)}</b>.` : `Settings across the ${n} selected accounts. <b>Mixed</b> means they differ. Clicking an option sets it on all ${n}.`) + ' Changes save straight away.'
+        + (pv.userId === who && pv.note && !pv.error ? `<br><span style="color:var(--amber)">Skipped: ${esc(pv.note)}.</span>` : '');
+      m.querySelector('#pvNote').innerHTML = pv.saving ? '<span class="spin"></span> Saving…' : '';
+      const list = m.querySelector('#pvList');
+      if (pv.userId !== who || pv.loading) { list.innerHTML = '<div class="hist-empty"><span class="spin"></span></div>'; return; }
+      if (pv.error) { list.innerHTML = `<div class="hist-empty">${esc(pv.error)}</div>`; return; }
+      const st = pv.settings || {};
+      list.innerHTML = PRIVACY_ROWS.filter(r => st[r[0]]).map(([k, label, hint]) => {
+        const x = st[k], opts = x.options.length ? x.options : [x.value || '—'], locked = !x.options.length;
+        return `<div style="padding:10px 2px;border-bottom:1px solid var(--line, rgba(127,127,127,.15))">
+          <div style="font-weight:600;margin-bottom:6px">${esc(label)}${!x.value ? ' <span class="s-note" style="display:inline-flex;margin:0 0 0 6px;color:var(--amber)">Mixed</span>' : ''}${locked ? ` <span class="s-note" style="display:inline-flex;margin:0 0 0 6px" title="Roblox doesn't let this account change it">${icon('lock')}Locked</span>` : ''}</div>
+          <div class="row2" style="flex-wrap:wrap;gap:6px">${opts.map(o => `<button class="btn sm${o === x.value ? ' primary' : ''}" data-k="${esc(k)}" data-v="${esc(o)}"${locked ? ' disabled' : ''}>${esc(PRIVACY_VALUES[o] || o)}</button>`).join('')}</div>
+          <div class="s-note" style="margin:6px 0 0">${esc(hint)}</div></div>`;
+      }).join('') || '<div class="hist-empty">Roblox returned no privacy settings for this account.</div>';
+    };
+    m.querySelector('#pvList').onclick = e => {
+      const b = e.target.closest('[data-v]');
+      if (!b || b.disabled) return;
+      send('privacySet', { ids, key: b.dataset.k, value: b.dataset.v });
+      if (S.privacy) S.privacy.saving = true;
+      b.parentNode.querySelectorAll('.btn').forEach(x => x.classList.toggle('primary', x === b));
+      if (S.privacy && S.privacy.settings[b.dataset.k]) S.privacy.settings[b.dataset.k].value = b.dataset.v;
+      key = '';
+    };
+    m.querySelector('#pvReload').onclick = () => { load(); render(); };
+    m.querySelector('[data-x]').onclick = () => { privacyRefresh = null; close(); };
+    privacyRefresh = render;
+    load();
+    render();
+  }, 'wide');
 }
 
 function fpsModal(ids) {
@@ -2144,6 +2346,7 @@ const SET_TABS = [
   ['look', 'palette', 'Appearance', 'Pick a theme, or your own background colour'],
   ['roblox', 'type', 'Roblox client', 'Change how the game itself looks and sounds'],
   ['windows', 'layout', 'Window layout', 'Tile every Roblox window across a display'],
+  ['afk', 'mouse', 'Anti-AFK', 'Stop Roblox kicking idle clients after 20 minutes'],
   ['general', 'chat', 'Discord & updates', 'Rich Presence and how the tool updates'],
   ['network', 'wifi', 'Network & cookies', 'MAC address and leftover Roblox logins']
 ];
@@ -2161,10 +2364,13 @@ $('#btnSettings').onclick = () => {
           <div class="theme-grid" id="setThemes"></div>
           <div class="slabel">Accent colour</div>
           <div class="accent-row" id="setAccents"></div>
+          <div class="slabel">Text</div>
+          <div class="srow"><div class="st"><b>App font</b><span>The typeface used across the whole tool</span></div><div class="sc"><button class="btn sm" id="setFont" style="min-width:170px;justify-content:space-between"><span id="setFontLbl"></span></button></div></div>
+          <div class="srow"><div class="st"><b>Text smoothing</b><span>Sharp is Windows ClearType. Soft is thinner and smoother, like font previews.</span></div><div class="sc"><div class="ar-seg" id="setSmooth"><button data-opt="sharp">Sharp</button><button data-opt="soft">Soft</button></div></div></div>
           <div class="slabel">Shape and spacing</div>
           <div class="srow"><div class="st"><b>Corners</b><span>How rounded buttons and panels are</span></div><div class="sc"><div class="ar-seg" id="setRadius"><button data-opt="sharp">Sharp</button><button data-opt="default">Default</button><button data-opt="round">Round</button></div></div></div>
           <div class="srow"><div class="st"><b>Density</b><span>Compact fits more accounts on screen</span></div><div class="sc"><div class="ar-seg" id="setDensity"><button data-opt="comfortable">Comfortable</button><button data-opt="compact">Compact</button></div></div></div>
-          <div class="srow"><div class="st"><b>Glow</b><span>Soft halo on the main button and switches</span></div><div class="sc"><button class="btn toggle bare" id="setGlow"><span class="sw"></span></button></div></div>
+          <div class="srow"><div class="st"><b>Glow</b><span>Soft halo on switches and selected options</span></div><div class="sc"><button class="btn toggle bare" id="setGlow"><span class="sw"></span></button></div></div>
           <div class="srow"><div class="st"><b>Reduce motion</b><span>Turn off the animations when things open, close and change</span></div><div class="sc"><button class="btn toggle bare" id="setMotion"><span class="sw"></span></button></div></div>
           <div class="slabel">Privacy and safety</div>
           <div class="srow"><div class="st"><b>Anonymous mode</b><span>Hide account names, IDs and avatars, for screenshots and streams</span></div><div class="sc"><button class="btn toggle bare" id="setAnon"><span class="sw"></span></button></div></div>
@@ -2182,6 +2388,12 @@ $('#btnSettings').onclick = () => {
           <div class="srow"><div class="st"><b>Display</b></div><div class="sc"><button class="adapter" id="arMon"><span id="arMonName">Main display</span><span class="chev" data-i="chevron"></span></button></div></div>
           <div class="srow"><div class="st"><b>Auto-arrange</b><span>Re-tile when a Roblox window opens or closes</span></div><div class="sc"><button class="btn toggle bare" id="arAuto"><span class="sw"></span></button></div></div>
           <button class="btn primary sm sfull" id="arNow" data-i="layout"><span id="arNowLbl">Arrange now</span></button>
+        </div>
+        <div class="spane" data-pane="afk">
+          <div class="srow"><div class="st"><b>Anti-AFK</b><span>Click twice in every Roblox window every 18 minutes</span></div><div class="sc"><button class="btn toggle bare" id="afkOn"><span class="sw"></span></button></div></div>
+          <div class="srow"><div class="st"><b id="afkNext">Next click</b><span id="afkLast"></span></div><div class="sc"><button class="btn sm" id="afkNow" data-i="mouse">Click now</button></div></div>
+          <div class="slabel">Instances</div>
+          <div class="afk-list" id="afkList"></div>
         </div>
         <div class="spane" data-pane="general">
           <div class="slabel">Discord</div>
@@ -2215,7 +2427,9 @@ $('#btnSettings').onclick = () => {
         `<button class="accent-sw${hex === cur ? ' on' : ''}" data-accent="${hex}" title="${name}" aria-label="${name} accent" style="--c:${hex}"></button>`).join('') +
         `<label class="accent-sw custom${preset ? '' : ' on'}" title="Pick your own accent colour" style="--c:${preset ? 'transparent' : cur}">${preset ? icon('plus') : ''}<input type="color" value="${isHex(cur) ? cur : '#eef0f4'}"></label>`;
       m.querySelectorAll('#setRadius [data-opt]').forEach(b => b.classList.toggle('on', b.dataset.opt === theme.radius));
+      m.querySelectorAll('#setSmooth [data-opt]').forEach(b => b.classList.toggle('on', b.dataset.opt === theme.smooth));
       m.querySelectorAll('#setDensity [data-opt]').forEach(b => b.classList.toggle('on', b.dataset.opt === theme.density));
+      m.querySelector('#setFontLbl').textContent = FONT_NAMES.includes(theme.font) ? theme.font : 'Segoe UI';
       m.querySelector('#setGlow').classList.toggle('on', theme.glow !== 'off');
       m.querySelector('#setMotion').classList.toggle('on', theme.motion === 'off');
       m.querySelector('#setAnon').classList.toggle('on', theme.anon === 'on');
@@ -2225,7 +2439,14 @@ $('#btnSettings').onclick = () => {
     m.querySelector('#setAccents').addEventListener('click', e => { const b = e.target.closest('[data-accent]'); if (b) { theme.setAccent(b.dataset.accent); buildAccents(); } });
     m.querySelector('#setAccents').addEventListener('input', e => { if (e.target.type === 'color') { theme.setAccent(e.target.value); m.querySelectorAll('.accent-sw').forEach(x => x.classList.remove('on')); const l = e.target.closest('.accent-sw'); l.classList.add('on'); l.style.setProperty('--c', e.target.value); const ic = l.querySelector('svg'); if (ic) ic.remove(); } });
     m.querySelector('#setRadius').onclick = e => { const b = e.target.closest('[data-opt]'); if (b) { theme.setOpt('radius', b.dataset.opt); buildAccents(); } };
+    m.querySelector('#setSmooth').onclick = e => { const b = e.target.closest('[data-opt]'); if (b) { theme.setOpt('smooth', b.dataset.opt); buildAccents(); } };
     m.querySelector('#setDensity').onclick = e => { const b = e.target.closest('[data-opt]'); if (b) { theme.setOpt('density', b.dataset.opt); buildAccents(); } };
+    m.querySelector('#setFont').insertAdjacentHTML('beforeend', icon('chevron'));
+    m.querySelector('#setFont').onclick = e => {
+      loadFontPreviews();
+      const pick = n => ({ icon: 'type', label: n === 'system' ? 'Segoe UI' : n === 'Inter' ? 'Inter (default)' : n, font: n === 'system' ? '' : n, active: theme.font === n || (n === 'system' && !FONT_NAMES.includes(theme.font)), on: () => { theme.setOpt('font', n); buildAccents(); } });
+      openMenu(e.currentTarget, [pick('system'), ...FONTS.flatMap(g => ['-', ...g[1].map(pick)])], { width: 250 });
+    };
     m.querySelector('#setGlow').onclick = () => { theme.setOpt('glow', theme.glow === 'off' ? 'on' : 'off'); buildAccents(); };
     m.querySelector('#setAnon').onclick = () => { theme.setOpt('anon', theme.anon === 'on' ? 'off' : 'on'); replay($('#list'), 'swap', 700); buildAccents(); };
     m.querySelector('#setConfirmKill').onclick = () => { theme.setOpt('confirmKill', theme.confirmKill === 'off' ? 'on' : 'off'); buildAccents(); };
@@ -2273,6 +2494,23 @@ $('#btnSettings').onclick = () => {
       if (document.activeElement !== rh && document.activeElement !== rm) { rh.value = Math.floor(off / 3600) || ''; rm.value = Math.floor(off % 3600 / 60) || ''; }
       m.querySelector('#rpcNote').hidden = !rpc.enabled;
       m.querySelector('#rpcNote').innerHTML = icon(rpc.connected ? 'ok' : 'info') + (rpc.connected ? 'Connected to Discord.' : 'Shows up once a game is running and Discord is open.');
+      const afk = S.antiAfk || {}, afkWins = (S.arrange && S.arrange.windows) || 0;
+      m.querySelector('#afkOn').classList.toggle('on', !!afk.enabled);
+      m.querySelector('#afkNext').textContent = afk.enabled ? `Next click in ${afkLeft()}` : 'Next click';
+      const ago = afk.lastAt ? Math.max(0, Math.round((Date.now() / 1000 - afk.lastAt) / 60)) : -1;
+      m.querySelector('#afkLast').textContent = `${afkWins} Roblox window${afkWins === 1 ? '' : 's'} open` +
+        (ago < 0 ? '' : ` · last run ${ago < 1 ? 'just now' : ago + ' min ago'}, ${afk.clicked} of ${afk.total} clicked`);
+      m.querySelector('#afkNow').disabled = !afkWins;
+      const dur = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), mi = Math.floor(s % 3600 / 60); return h ? `${h}h ${String(mi).padStart(2, '0')}m` : `${mi}m ${String(s % 60).padStart(2, '0')}s`; };
+      const running = S.accounts.filter(a => a.pid > 0), others = Math.max(0, afkWins - running.length), nowS = Date.now() / 1000;
+      const nextTxt = afk.enabled ? `Next click in ${afkLeft()}` : 'Anti-AFK off';
+      setHTML(m.querySelector('#afkList'), (running.map(a => {
+        const name = a.alias || a.username;
+        return `<div class="afk-row">${a.avatar && !DEMO ? `<img class="av" src="${HOST}avatar/${a.id}" alt="" draggable="false">` : `<div class="av">${esc(name.charAt(0).toUpperCase())}</div>`}
+          <div class="afk-n"><b class="anon-t">${esc(name)}</b><span>${a.since ? 'In game for ' + dur(nowS - a.since) : 'PID ' + a.pid}</span></div>
+          <span class="afk-next${afk.enabled ? ' on' : ''}">${nextTxt}</span></div>`;
+      }).join('') + (others ? `<div class="afk-row"><div class="av">${icon('monitor')}</div><div class="afk-n"><b>${others} other Roblox window${others === 1 ? '' : 's'}</b><span>Not launched from this tool</span></div><span class="afk-next${afk.enabled ? ' on' : ''}">${nextTxt}</span></div>` : ''))
+        || `<div class="afk-empty">No Roblox instances are running.</div>`);
       const u = S.update || { status: 'idle', message: '' };
       const busy = u.status === 'checking' || u.status === 'downloading' || u.status === 'ready';
       m.querySelector('#updBtn').disabled = busy;
@@ -2327,6 +2565,8 @@ $('#btnSettings').onclick = () => {
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
     });
     m.querySelector('#rpcOn').onclick = () => { if (!S) return; S.discord = S.discord || {}; S.discord.enabled = !S.discord.enabled; refresh(); send('discordSet', { enabled: S.discord.enabled }); };
+    m.querySelector('#afkOn').onclick = toggleAfk;
+    m.querySelector('#afkNow').onclick = () => send('antiAfkNow');
     m.querySelector('#updNotify').onclick = () => { if (!S || !S.update) return; S.update.notify = S.update.notify === false; refresh(); send('updateSettings', { notify: S.update.notify }); };
     m.querySelector('#updAutoBtn').onclick = () => { if (!S || !S.update) return; S.update.auto = !S.update.auto; refresh(); send('updateSettings', { auto: S.update.auto }); };
     m.querySelector('#updBtn').onclick = () => send(S && S.update && S.update.status === 'available' ? 'updateInstall' : 'updateCheck');
@@ -2485,6 +2725,14 @@ $('#btnSavedPlaces').onclick = e => openPopover(e.currentTarget, pop => {
 $('#btnPsUse').onclick = () => {
   const link = $('#psLink').value.trim();
   if (!link) { $('#psLink').focus(); return; }
+  // Job ID links (e.g. avahub join?placeId=..&jobId=..) join that exact server instead.
+  const j = parseJoinTarget(link);
+  if (j) {
+    if (!(j.placeId > 0)) { toast('err', 'No place ID in that link. Set the Place ID above first.'); return; }
+    send('joinServer', { ids: orderedSelection(), placeId: j.placeId, gameId: j.gameId });
+    $('#psLink').value = '';
+    return;
+  }
   send('usePrivateServer', { link });
 };
 $('#psLink').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnPsUse').click(); });
@@ -2608,7 +2856,9 @@ function demoHandle(msg) {
       build: { live: 'version-c5aecda2245e4fae', liveDate: '', past: 'version-e7d81637d42c4b23', pastDate: '', future: '', weao: true, active: 'version-e7d81637d42c4b23', preferred: '', status: '', progress: 0, busy: false, downloaded: ['version-e7d81637d42c4b23'] },
       net: { busy: false, cookieBusy: false, active: 0, adapters: [{ name: 'Ethernet', desc: 'Realtek PCIe 2.5GbE', mac: '04-7C-16-AA-10-3F', active: true }, { name: 'Wi-Fi', desc: 'Intel Wi-Fi 6E AX211', mac: '3C-21-9C-5E-77-02', active: false }] },
       bestServer: true, lastServer: { placeId: 10561483644, has: true },
-      multi: false, alive: 0, cpu: 7, elevated: false, loginBusy: false
+      multi: false, alive: 2, cpu: 7, elevated: false, loginBusy: false,
+      antiAfk: { enabled: false, nextAt: 0, lastAt: 0, clicked: 0, total: 0 }, win: { custom: true, max: false },
+      arrange: { preset: 'grid', gap: 6, auto: false, monitor: 0, windows: 2, monitors: ['Main display'] }
     };
   }
   const push = () => setTimeout(() => onState(JSON.parse(JSON.stringify(demo))), 20);
@@ -2616,6 +2866,9 @@ function demoHandle(msg) {
   switch (msg.cmd) {
     case 'ready': break;
     case 'toggleMulti': demo.multi = !demo.multi; break;
+    case 'antiAfkSet': demo.antiAfk.enabled = msg.enabled; demo.antiAfk.nextAt = Date.now() / 1000 + 60; break;
+    case 'antiAfkNow': Object.assign(demo.antiAfk, { lastAt: Date.now() / 1000, clicked: 2, total: 2, nextAt: Date.now() / 1000 + 1080 }); break;
+    case 'win': if (msg.a === 'max') demo.win.max = !demo.win.max; break;
     case 'move': { const from = accs.findIndex(a => a.id === msg.id); if (from >= 0) applyMove(accs, from, msg.to); break; }
     case 'priority': msg.ids.forEach(id => { const a = accs.find(x => x.id === id); if (a) a.priority = msg.value; }); accs.sort((a, b) => b.priority - a.priority); break;
     case 'setGroup': msg.ids.forEach(id => { const a = accs.find(x => x.id === id); if (a) a.group = msg.group; }); break;

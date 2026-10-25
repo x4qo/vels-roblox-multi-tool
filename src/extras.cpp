@@ -495,7 +495,7 @@ void RemoveServerVisit(const std::string& gameId) {
 }
 
 void OnAccountLaunched(long long userId, long long placeId, const std::string& gameId, const std::string& linkCode) {
-    SetDiscordGame(placeId);
+    SetDiscordGame(placeId, userId);
     std::thread([userId, placeId, gameId, linkCode]() {
         ServerVisit v;
         v.time = (long long)std::time(nullptr);
@@ -528,7 +528,7 @@ void OnAccountLaunched(long long userId, long long placeId, const std::string& g
             if (nowPlace > 0) v.placeId = nowPlace;
             if (nowRoot > 0) v.rootPlaceId = nowRoot;
             AddServerVisit(v);
-            if (nowPlace > 0 && nowPlace != placeId) SetDiscordGame(nowPlace);
+            if (nowPlace > 0 && nowPlace != placeId) SetDiscordGame(nowPlace, userId);
             return;
         }
     }).detach();

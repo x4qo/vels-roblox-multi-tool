@@ -24,6 +24,8 @@ Vels Multi Tool is a Windows desktop utility for Roblox workflows. It is a nativ
 
 **Discord Rich Presence.** Off by default. Shows the launched game on your Discord profile with the game's thumbnail, through the Discord desktop app's local pipe.
 
+**Anti-AFK.** Off by default. Roblox disconnects a client after 20 minutes without input, so every 18 minutes the tool brings each Roblox window forward in turn, clicks twice near the top of it, then puts your previous window and cursor back. It waits for a short pause if you are typing or moving the mouse, restores minimised windows only for the click, and never clicks if another window is covering the spot. The PC has to stay unlocked. Toggle it from the toolbar or Settings → Anti-AFK; the switch is stored in `antiafk.dat`.
+
 **Updates.** Settings → Updates compares the running exe with the prebuilt one on GitHub by git blob hash. Updating downloads it, verifies the hash, swaps it in (the old exe is kept as `VelsMultiTool.exe.old` until the next start) and restarts. The same check runs at startup and offers the update in a dialog. "Do not show this again" turns that off, and the **Auto-update** switch (off by default) installs new builds without asking; both are stored in `update.dat`. A local build newer than the one on GitHub is never replaced.
 
 **Cleanup.** Clears `RobloxCookies.dat` and can lock it, and scans browsers for leftover Roblox cookies. MAC spoofing lists adapters and restores the original address.

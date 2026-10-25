@@ -150,6 +150,12 @@ static std::vector<RbxWindow> FindRobloxWindows(bool withMinimised = true) {
 
 int CountRobloxWindows() { return (int)FindRobloxWindows().size(); }
 
+std::vector<HWND> RobloxWindowHandles() {
+    std::vector<HWND> out;
+    for (auto& w : FindRobloxWindows()) out.push_back(w.hwnd);
+    return out;
+}
+
 static int g_minW = 0, g_minH = 0;
 
 static int SlotStart(int lo, int hi, int size, int count, int index) {

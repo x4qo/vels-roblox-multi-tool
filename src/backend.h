@@ -6,6 +6,8 @@
 #include <mutex>
 #include <map>
 
+struct HWND__;
+
 struct NetworkAdapterInfo {
     std::string id;
     std::string description;
@@ -30,6 +32,7 @@ struct RobloxAccount {
     std::string joinDate;
     std::string accountAge;
     bool statsLoaded = false;
+    bool moderated = false;
     bool statsRequested = false;
 
     std::vector<unsigned char> avatarPng;
@@ -253,6 +256,7 @@ void LoadArrangeSettings();
 void SetArrangeSettings(const ArrangeSettings& s);
 std::vector<std::string> MonitorLabels();
 int CountRobloxWindows();
+std::vector<HWND__*> RobloxWindowHandles();
 int ArrangeRobloxWindows(const std::string& presetOverride);
 void StartAutoArrangeWatcher();
 
@@ -274,7 +278,7 @@ bool InstallUpdate();
 void StartupUpdateCheck();
 void SetUpdateSettings(bool notify, bool autoUpdate);
 
-struct GameLookup { long long universeId = 0; long long rootPlaceId = 0; std::string name; std::string iconUrl; };
+struct GameLookup { long long universeId = 0; long long rootPlaceId = 0; std::string name; std::string iconUrl; std::string creator; bool creatorVerified = false; };
 bool LookupGame(long long placeId, GameLookup& out);
 bool QueryPresence(long long userId, const std::string& cookie, long long& placeId, long long& rootPlaceId, std::string& gameId);
 
@@ -322,6 +326,13 @@ extern std::mutex friendsMutex;
 extern FriendsState friendsState;
 void LoadFriends(long long userId);
 
+struct PrivacySetting { std::string key; std::string value; std::vector<std::string> options; };
+struct PrivacyState { long long userId = 0; bool loading = false; int saving = 0; std::string error; std::string source; std::string note; std::vector<PrivacySetting> settings; };
+extern std::mutex privacyMutex;
+extern PrivacyState privacyState;
+void LoadPrivacy(const std::vector<long long>& userIds);
+void SetPrivacy(const std::vector<long long>& userIds, const std::string& key, const std::string& value);
+
 struct PlaytimeGame { long long universeId = 0; long long rootPlaceId = 0; std::string name; std::string iconUrl; };
 struct PlaytimeEntry { long long userId = 0; long long universeId = 0; long long seconds = 0; long long lastPlayed = 0; };
 extern std::mutex playtimeMutex;
@@ -339,6 +350,15 @@ void SetDiscordEnabled(bool on);
 extern std::atomic<int> discordTimeMode;
 extern std::atomic<int> discordTimeOffset;
 void SetDiscordTime(int mode, int offsetSeconds);
-void SetDiscordGame(long long placeId);
+void SetDiscordGame(long long placeId, long long userId = 0);
+
+extern std::atomic<bool> antiAfkEnabled;
+extern std::atomic<long long> antiAfkNextAt;
+extern std::atomic<long long> antiAfkLastAt;
+extern std::atomic<int> antiAfkLastClicked;
+extern std::atomic<int> antiAfkLastTotal;
+void LoadAntiAfkSettings();
+void SetAntiAfkEnabled(bool on);
+void RunAntiAfkNow();
 
 }

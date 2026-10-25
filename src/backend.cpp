@@ -235,6 +235,7 @@ void Init(const std::wstring& exeDir) {
     LoadServerHistory();
     LoadPlaytime();
     LoadDiscordSettings();
+    LoadAntiAfkSettings();
     std::thread(PrepareRobloxInstalls).detach();
     { std::error_code ec; std::filesystem::remove(SelfExePath() + L".old", ec); }
     std::thread(StartupUpdateCheck).detach();
@@ -2309,12 +2310,22 @@ static std::vector<unsigned char> DownloadBinary(const std::string& url) {
 
 void FetchAccountAvatar(int index) {
     long long userId = 0;
+    std::string cookie;
     {
         std::lock_guard<std::mutex> lock(accountsMutex);
         if (index < 0 || index >= (int)accounts.size()) return;
         userId = accounts[index].userId;
+        cookie = accounts[index].cookie;
     }
     if (userId <= 0) return;
+
+    // Banned accounts get 403 "User is moderated" on their own authenticated endpoint.
+    if (!cookie.empty()) {
+        HttpResponse auth = HttpRequest(L"users.roblox.com", L"/v1/users/authenticated", L"GET", cookie, {}, "");
+        bool moderated = auth.ok && auth.status == 403 && auth.body.find("moderated") != std::string::npos;
+        std::lock_guard<std::mutex> lock(accountsMutex);
+        for (auto& a : accounts) if (a.userId == userId) a.moderated = moderated;
+    }
 
     HttpResponse metaResp = HttpRequest(L"thumbnails.roblox.com",
         L"/v1/users/avatar-headshot?userIds=" + std::to_wstring(userId) + L"&size=150x150&format=png&isCircular=false",
@@ -2342,9 +2353,13 @@ bool LookupGame(long long placeId, GameLookup& out) {
     if (out.universeId <= 0) return false;
     std::wstring uid = std::to_wstring(out.universeId);
     HttpResponse games = HttpRequest(L"games.roblox.com", L"/v1/games?universeIds=" + uid, L"GET", "", {}, "");
-    if (games.ok && games.status == 200) {
-        out.rootPlaceId = ExtractJsonLongField(games.body, "rootPlaceId");
-        out.name = ExtractJsonStringField(games.body, "name");
+    json::Value parsed;
+    if (games.ok && games.status == 200 && json::Parse(games.body, parsed) && !parsed["data"].a.empty()) {
+        const json::Value& g = parsed["data"].a[0];
+        out.rootPlaceId = g["rootPlaceId"].i64();
+        out.name = g["name"].str();
+        out.creator = g["creator"]["name"].str();
+        out.creatorVerified = g["creator"]["hasVerifiedBadge"].boolean();
     }
     HttpResponse icon = HttpRequest(L"thumbnails.roblox.com",
         L"/v1/games/icons?universeIds=" + uid + L"&size=512x512&format=Png&isCircular=false", L"GET", "", {}, "");
@@ -3510,6 +3525,99 @@ void LoadFriends(long long userId) {
         });
     }
     finish("", std::move(rows), (int)ids.size(), online);
+}
+
+
+std::mutex privacyMutex;
+PrivacyState privacyState;
+
+static std::string AccountCookie(long long userId, std::string* name = nullptr) {
+    std::lock_guard<std::mutex> lock(accountsMutex);
+    for (auto& a : accounts) if (a.userId == userId) { if (name) *name = a.username; return a.cookie; }
+    return "";
+}
+
+// user-settings-api rejects writes without a browser tracker id, any value works.
+static std::string WithTracker(const std::string& cookie) {
+    return cookie + "; RBXEventTrackerV2=CreateDate=1/1/2026 12:00:00 PM&rbxid=&browserid=1729000000001";
+}
+
+void LoadPrivacy(const std::vector<long long>& userIds) {
+    long long key = userIds.empty() ? 0 : userIds[0];
+    {
+        std::lock_guard<std::mutex> lock(privacyMutex);
+        privacyState = {};
+        privacyState.userId = key;
+        privacyState.loading = true;
+    }
+    std::string error = userIds.empty() ? "Pick an account first." : "", source;
+    std::vector<std::string> skipped;
+    std::vector<PrivacySetting> settings;
+    // Read from the first selected account Roblox will answer for; moderated accounts get 403.
+    for (long long id : userIds) {
+        std::string name, cookie = AccountCookie(id, &name);
+        if (cookie.empty()) continue;
+        HttpResponse r = HttpRequest(L"apis.roblox.com", L"/user-settings-api/v1/user-settings/settings-and-options", L"GET", cookie, {}, "");
+        json::Value v;
+        if (!r.ok || r.status != 200 || !json::Parse(r.body, v) || v.type != json::Value::Object) {
+            skipped.push_back(name + (r.body.find("moderated") != std::string::npos ? " (banned)" : " (status " + std::to_string(r.status) + ")"));
+            continue;
+        }
+        if (!source.empty()) {
+            // Later accounts only mark settings where they disagree as mixed (empty value).
+            for (auto& ps : settings)
+                if (!ps.value.empty() && v[ps.key]["currentValue"].str() != ps.value) ps.value.clear();
+            continue;
+        }
+        source = name;
+        for (const auto& kv : v.o) {
+            if (kv.second["currentValue"].type != json::Value::String) continue;
+            PrivacySetting ps;
+            ps.key = kv.first;
+            ps.value = kv.second["currentValue"].s;
+            for (const auto& opt : kv.second["options"].a) {
+                std::string ov = opt["option"]["optionValue"].str();
+                if (!ov.empty()) ps.options.push_back(ov);
+            }
+            settings.push_back(std::move(ps));
+        }
+    }
+    std::string note;
+    for (size_t i = 0; i < skipped.size(); ++i) note += (i ? ", " : "") + skipped[i];
+    if (source.empty() && !userIds.empty())
+        error = skipped.size() == 1 && skipped[0].find("(banned)") != std::string::npos
+            ? "Roblox has moderated this account, so its privacy settings can't be read or changed."
+            : "Could not load privacy settings: " + note + ".";
+    std::lock_guard<std::mutex> lock(privacyMutex);
+    if (privacyState.userId != key) return;
+    privacyState.loading = false;
+    privacyState.error = error;
+    privacyState.source = source;
+    privacyState.note = note;
+    privacyState.settings = std::move(settings);
+}
+
+void SetPrivacy(const std::vector<long long>& userIds, const std::string& key, const std::string& value) {
+    std::string body = "{\"" + key + "\":\"" + value + "\"}";
+    { std::lock_guard<std::mutex> lock(privacyMutex); privacyState.saving++; }
+    int done = 0;
+    for (long long id : userIds) {
+        std::string name, cookie = AccountCookie(id, &name);
+        if (cookie.empty()) continue;
+        HttpResponse r = PostJsonAs(L"apis.roblox.com", L"/user-settings-api/v1/user-settings", WithTracker(cookie), body,
+            { { L"Referer", L"https://www.roblox.com/" } });
+        if (r.ok && r.status == 200) {
+            ++done;
+            std::lock_guard<std::mutex> lock(privacyMutex);
+            if (!privacyState.settings.empty())
+                for (auto& s : privacyState.settings) if (s.key == key) s.value = value;
+        } else {
+            Log("[!] " + name + ": could not change privacy setting (" +
+                (r.body.find("moderated") != std::string::npos ? std::string("account is banned") : "status " + std::to_string(r.status)) + ").");
+        }
+    }
+    { std::lock_guard<std::mutex> lock(privacyMutex); privacyState.saving--; }
+    if (done) Log("[v] Privacy setting updated on " + std::to_string(done) + (done == 1 ? " account." : " accounts."));
 }
 
 }
