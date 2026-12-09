@@ -571,6 +571,7 @@ static std::string BuildStateJson() {
     o += std::string(",\"antiAfk\":{\"enabled\":") + B(backend::antiAfkEnabled.load()) +
          ",\"nextAt\":" + N(backend::antiAfkNextAt.load()) + ",\"lastAt\":" + N(backend::antiAfkLastAt.load()) +
          ",\"clicked\":" + N(backend::antiAfkLastClicked.load()) + ",\"total\":" + N(backend::antiAfkLastTotal.load()) + "}";
+    o += std::string(",\"autoCloseMin\":") + B(backend::autoCloseMinEnabled.load());
     o += std::string(",\"win\":{\"custom\":") + B(g_customFrame) + ",\"max\":" + B(g_hwnd && IsZoomed(g_hwnd)) + "}";
     {
         std::lock_guard<std::mutex> lock(backend::updateMutex);
@@ -848,6 +849,8 @@ static void HandlePageMessage(const std::string& text) {
         backend::SetAntiAfkEnabled(m["enabled"].boolean());
     } else if (cmd == "antiAfkNow") {
         backend::RunAntiAfkNow();
+    } else if (cmd == "autoCloseMinSet") {
+        backend::SetAutoCloseMinEnabled(m["enabled"].boolean());
     } else if (cmd == "win") {
         std::string a = m["a"].str();
         if (a == "min") ShowWindow(g_hwnd, SW_MINIMIZE);

@@ -1941,6 +1941,8 @@ function refreshArrange(m) {
   m.querySelector('#arMonName').textContent = mons[Math.min(a.monitor, mons.length - 1)] || 'Main display';
   m.querySelector('#arMon').disabled = mons.length < 2;
   m.querySelector('#arAuto').classList.toggle('on', !!a.auto);
+  const acm = m.querySelector('#autoCloseMin');
+  if (acm) acm.classList.toggle('on', !!(S && S.autoCloseMin));
   m.querySelector('#arNow').disabled = !a.windows;
   m.querySelector('#arNowLbl').textContent = a.windows ? `Arrange ${a.windows} window${a.windows === 1 ? '' : 's'}` : 'No Roblox windows open';
 }
@@ -1957,6 +1959,8 @@ function wireArrange(m) {
     })), { width: 300 });
   };
   m.querySelector('#arAuto').onclick = () => { if (!S) return; S.arrange.auto = !S.arrange.auto; refreshArrange(m); send('arrangeSet', { auto: S.arrange.auto }); };
+  const acm = m.querySelector('#autoCloseMin');
+  if (acm) acm.onclick = () => { if (!S) return; S.autoCloseMin = !S.autoCloseMin; refreshArrange(m); send('autoCloseMinSet', { enabled: S.autoCloseMin }); };
   m.querySelector('#arNow').onclick = () => send('arrange', {});
   refreshArrange(m);
 }
@@ -2387,6 +2391,7 @@ $('#btnSettings').onclick = () => {
           <div class="srow"><div class="st"><b>Spacing</b></div><div class="sc"><div class="ar-seg" id="arGap"><button data-gap="0">None</button><button data-gap="6">Tight</button><button data-gap="14">Roomy</button></div></div></div>
           <div class="srow"><div class="st"><b>Display</b></div><div class="sc"><button class="adapter" id="arMon"><span id="arMonName">Main display</span><span class="chev" data-i="chevron"></span></button></div></div>
           <div class="srow"><div class="st"><b>Auto-arrange</b><span>Re-tile when a Roblox window opens or closes</span></div><div class="sc"><button class="btn toggle bare" id="arAuto"><span class="sw"></span></button></div></div>
+          <div class="srow"><div class="st"><b>Close when minimised</b><span>Shut any Roblox client you leave minimised for a few seconds</span></div><div class="sc"><button class="btn toggle bare" id="autoCloseMin"><span class="sw"></span></button></div></div>
           <button class="btn primary sm sfull" id="arNow" data-i="layout"><span id="arNowLbl">Arrange now</span></button>
         </div>
         <div class="spane" data-pane="afk">

@@ -236,6 +236,7 @@ void Init(const std::wstring& exeDir) {
     LoadPlaytime();
     LoadDiscordSettings();
     LoadAntiAfkSettings();
+    LoadAutoCloseMinSettings();
     std::thread(PrepareRobloxInstalls).detach();
     { std::error_code ec; std::filesystem::remove(SelfExePath() + L".old", ec); }
     std::thread(StartupUpdateCheck).detach();
@@ -439,6 +440,15 @@ static void WatcherLoop() {
     int lastCount = -1;
     std::set<DWORD> lastPids;
     std::map<DWORD, int> pending;
+
+    {
+        auto existing = FindPidsByName(L"RobloxPlayerBeta.exe");
+        lastPids.insert(existing.begin(), existing.end());
+        lastCount = (int)existing.size();
+        instanceCount = lastCount;
+        if (!existing.empty())
+            Log("[i] " + std::to_string(existing.size()) + " Roblox instance(s) already open - leaving them as they are; only new launches open side by side.");
+    }
 
     while (watching) {
         auto pids = FindPidsByName(L"RobloxPlayerBeta.exe");

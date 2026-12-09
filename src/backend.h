@@ -361,4 +361,8 @@ void LoadAntiAfkSettings();
 void SetAntiAfkEnabled(bool on);
 void RunAntiAfkNow();
 
+extern std::atomic<bool> autoCloseMinEnabled;
+void LoadAutoCloseMinSettings();
+void SetAutoCloseMinEnabled(bool on);
+
 }
